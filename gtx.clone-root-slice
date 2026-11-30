@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+#----------------------------
+# M5RND © 2026 | MIT License
+#----------------------------
+
+#---------------------------------------------------
+# ABSTRACT:  Clone git repo's root-level only.
+#---------------------------------------------------
+# "shallow + sparse + partial"
+#---------------------------------------------------
+
+git clone --depth 1 --filter=blob:none --sparse "$@"
+
+#---------------------------------------------------
+# USEFUL HINTS:
+#---------------------------------------------------
+#
+#   --depth 1           => Cut history
+#   --sparse            => Skip dirs
+#   --filter=blob:none  => Skip blobs
+#
+#---------------------------------------------------
+#
+# --sparse
+#     Employ a sparse-checkout, with only files in the toplevel directory
+#     initially being present. The git-sparse-checkout(1) command can be
+#     used to grow the working directory as needed.
+#
+# --filter=<filter-spec>
+#     Use the partial clone feature and request that the server sends a subset
+#     of reachable objects according to a given object filter. When using --filter,
+#     the supplied <filter-spec> is used for the partial clone filter. For example,
+#     --filter=blob:none will filter out all blobs (file contents) until needed by Git.
+#     Also, --filter=blob:limit=<size> will filter out all blobs of size at least <size>.
+#     For more details on filter specifications, see the --filter option in git-rev-list(1).
+#
+# --depth <depth>
+#     Create a shallow clone with a history truncated to the specified number of commits.
+#     Implies --single-branch unless --no-single-branch is given to fetch the
+#     histories near the tips of all branches. If you want to clone submodules shallowly,
+#     also pass --shallow-submodules.
+#
+#---------------------------------------------------

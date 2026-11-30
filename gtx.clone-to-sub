@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+#----------------------------
+# M5RND © 2026 | MIT License
+#----------------------------
+
+function print-fb {
+  local text="$1"
+  local fg="${2:-0}"  # FG
+  local bg="${3:-15}" # BG
+  echo -ne "\033[1m"  # Bold
+  echo -ne "\033[38;5;${fg}m"
+  echo -ne "\033[48;5;${bg}m"
+  echo -n "$text"
+  echo -ne "\033[0m"  # Reset
+}
+
+function clone_command {
+  # Clone latest, skip history
+  git submodule add --depth 1 "$@"
+}
+
+function main {
+  local repo_url="$1"
+  local submodules_root="gh-projects"
+
+  # Take an optional second argument,
+  # remove trailing slash if exists
+  if [[ -n "$2" ]]; then
+    submodules_root="${2%/}"
+  fi
+
+  echo
+  echo -n "Path "; print-fb "${submodules_root}/" 0 214
+  echo -n " will be used as submodules root."
+  read -n 1 -p " Confirm? [y/N] " choice
+
+  case "$choice" in
+    [yY])
+      echo
+      ;;
+    [nN])
+      echo
+      read -p "Please enter a custom submodules root: " submodules_root
+      submodules_root="${submodules_root%/}"
+      ;;
+    *)
+      echo
+      echo "Please answer y or n."
+      exit 0;
+      ;;
+  esac
+
+  if [[ -z "$submodules_root" ]]; then
+    echo "Submodules root can not be empty"
+    exit 1;
+  fi
+
+  # Extract a repo name from URL
+  local repo_name=$(basename "$repo_url" .git)
+  local submodule_dir="${submodules_root}/${repo_name}"
+
+  while true; do
+    echo -n "The submodule will be added to: "
+    print-fb "${submodule_dir}" 0 214
+    read -n 1 -p " Confirm? [y/N] " choice
+
+    case "$choice" in
+      [yY])
+        echo -e "\n"
+        clone_command "$repo_url" "$submodule_dir"
+        exit 0
+        ;;
+      [nN])
+        echo
+        read -p "Please enter a custom folder name for this submodule: " repo_name
+        repo_name="${repo_name%/}"
+        if [[ -z "$repo_name" ]]; then
+          echo "Submodule name can not be empty"
+          exit 1;
+        fi
+        submodule_dir="${submodules_root}/${repo_name}"
+        ;;
+      *)
+        echo
+        echo "Please answer y or n."
+        ;;
+    esac
+  done
+}
+
+main "$@"
