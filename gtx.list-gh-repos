@@ -1,0 +1,41 @@
+#!/usr/bin/env perl
+#----------------------------
+# M5RND © 2026 | MIT License
+#----------------------------
+
+use v5.38;
+use utf8;
+use Encode;
+use Net::GitHub;
+use Dotenv;
+
+# Maybe .env
+Dotenv->load if -f './env';
+
+my $access_token = $ENV{GITHUB_ACCESS_TOKEN} || $ENV{GITHUB_TOKEN};
+die "Github access token not found\n" unless $access_token;
+my $gh = Net::GitHub->new( access_token => $access_token );
+
+my $repos_ar = $gh->repos->list;
+
+#use DDP; p $repos_ar;
+
+my @repos_sorted = sort { # Last update
+    $b->{updated_at} cmp $a->{updated_at}
+} $repos_ar->@*;
+
+my @repos_public = map {
+    [ '[public] ', '  ', $_->{html_url} ]
+} grep { !$_->{private} } @repos_sorted;
+
+my @repos_private = map {
+    [ '[private]', '  ', $_->{html_url} ]
+} grep { $_->{private} } @repos_sorted;
+
+say '';
+say (join '', $_->@*) for @repos_public;
+say '';
+say (join '', $_->@*) for @repos_private;
+say '';
+
+__END__
