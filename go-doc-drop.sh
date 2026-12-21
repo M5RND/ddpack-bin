@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
+#----------------------------
+# M5RND © 2026 | MIT License
+#----------------------------
 
-if [ -z "$(go list ./...)" ]; then
+if [[ -z "$(go list ./...)" ]]; then
     echo "No packages found in $(pwd)" >&2
     exit 1
 fi
